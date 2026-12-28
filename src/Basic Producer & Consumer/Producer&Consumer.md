@@ -1,0 +1,27 @@
+1. Producer
+    - sendMessage()
+        - Check whether rabbitmq_url exists or not.
+        - If it exists, then create a connection with it with the <code>connect</code> library of <code>amqp</code>.
+        - Create a channel with <code>createChannel()</code>.
+        - Create an exchange of <code>direct</code> type with an exchange name and make durable as <code>true</code> with <code>assertExchange()</code>.
+        - Create a sample msg for testing the channel & queue.
+        - Create a <code>buffer</code> for the same same msg, because the channel only accepts raw bytes.
+        - Publish the <code>msg</code> to <code>exchange</code> with a <code>routing key</code>.
+        - Closing both the <code>channel</code> and <code>connection</code> to maintain integrity.
+2. Consumer
+    - startConsumer()
+        - Check whether rabbitmq_url exists or not.
+        - If it exists, then create a connection with it with the <code>connect</code> library of <code>amqp</code>.
+        - Create a channel with <code>createChannel()</code>.
+        - Declare a direct exchange with durable as <code>true</code> with <code>assertExchange()</code>.
+        - Declare a queue and check if that queue exists or not with the help of <code>assertQueue()</code> and durable as <code>true</code>.
+        - Bind the queue with the exchange using <code>bindQueue</code> with <code>QUEUE_NAME</code>,<code>EXCHANGE_NAME</code>,<code>ROUTING_KEY</code> as arguments.
+        - Process 1 negative ack at a time using <code>prefetch</code>.
+        - Now the consumer will consume the msg present in the queue using <code>consume()</code>.
+        - process.once("SIGINT", ...)
+            - Listen once for the SIGINT signal (e.g., Ctrl+C) to trigger a clean shutdown sequence.
+            - Log a shutdown message (Shutting down consumer....) to the console.
+            - Stop receivng new messages from the broker by cancelling the active consumer using channel.cancel(consumerTag).
+            - Close the AMQP channel cleanly with await channel.close().
+            - Close the AMQP connection cleanly with await connection.close().
+            - Log a confirmation message (Consumer disconnected) and exit the Node.js process with status code 0 (process.exit(0)).
